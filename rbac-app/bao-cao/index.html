@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>20235328_NguyenMinhHieu_Ex4_RBAC</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Times New Roman", serif; font-size: 12.5pt; line-height: 1.4; color: #111; }
+  h1 { font-size: 17pt; margin: 18px 0 8px; border-bottom: 1px solid #999; padding-bottom: 3px; }
+  h2 { font-size: 14pt; margin: 14px 0 6px; }
+  .title { text-align: center; } .title h1 { border: 0; font-size: 20pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 11pt; page-break-inside: auto; }
+  th, td { border: 1px solid #888; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  code, pre { font-family: Consolas, monospace; font-size: 9.5pt; }
+  pre { background: #f5f5f5; border: 1px solid #ddd; padding: 6px; white-space: pre-wrap; }
+  figure { margin: 8px 0 12px; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 330px; border: 1px solid #aaa; }
+  figcaption { font-style: italic; font-size: 10.5pt; }
+  .todo { border: 1px dashed #c00; color: #a00; padding: 8px; margin: 8px 0; page-break-inside: avoid; }
+  a { color: #0645ad; word-break: break-all; }
+  .ok { color: #070; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="title">
+  <p>ĐẠI HỌC BÁCH KHOA HÀ NỘI – IT4409 Công nghệ Web và dịch vụ trực tuyến</p>
+  <h1>BÁO CÁO BÀI TẬP Ex4 – FULLSTACK RBAC</h1>
+  <p>Họ tên: <b>Nguyễn Minh Hiếu</b> · MSSV: <b>20235328</b> · Lớp: Kỹ thuật máy tính 05-K68<br>
+  Email: hieu.nm235328@sis.hust.edu.vn</p>
+</div>
+
+<h1>1. Thông tin nộp bài</h1>
+<table>
+  <tr><th style="width:32%">Hạng mục</th><th>Giá trị</th></tr>
+  <tr><td>Kho mã nguồn (public)</td><td><a href="https://github.com/tjeulong116/IT4409/tree/main/rbac-app">https://github.com/tjeulong116/IT4409/tree/main/rbac-app</a></td></tr>
+  <tr><td>Frontend online</td><td><a href="https://it4409.vercel.app/rbac-app/frontend/">https://it4409.vercel.app/rbac-app/frontend/</a></td></tr>
+  <tr><td>Backend online (base URL)</td><td><a href="https://it4409-rbac-api.vercel.app/api/v1">https://it4409-rbac-api.vercel.app/api/v1</a> (kiểm tra sống: <code>/api/v1/health</code>)</td></tr>
+  <tr><td>Commit nộp bài</td><td><code>11ebd41</code> (nhánh <code>main</code>)</td></tr>
+  <tr><td>Collection Postman</td><td><code>rbac-app/postman/IT4409-Ex4-RBAC.postman_collection.json</code></td></tr>
+  <tr><td>Môi trường</td><td>Node.js 24, Express 5.3, Mongoose 9.13, MongoDB Atlas (DB <code>it4409_rbac</code>), React 18 + Axios qua CDN, Vercel (Frontend + Backend serverless)</td></tr>
+</table>
+<h2>Tài khoản cho giảng viên</h2>
+<table>
+  <tr><th>Vai trò</th><th>Email</th><th>Mật khẩu</th></tr>
+  <tr><td>super-admin</td><td>gv.admin@example.edu.vn</td><td rowspan="4">Giá trị <code>SEED_GV_PASSWORD</code> dùng khi seed DB online: ……………</td></tr>
+  <tr><td>user-manager</td><td>gv.manager@example.edu.vn</td></tr>
+  <tr><td>auditor</td><td>gv.auditor@example.edu.vn</td></tr>
+  <tr><td>member</td><td>gv.member@example.edu.vn</td></tr>
+</table>
+
+<h1>2. Mức độ hoàn thành</h1>
+<table>
+  <tr><th>Chức năng</th><th>Trạng thái</th><th>Ghi chú</th></tr>
+  <tr><td>Mô hình dữ liệu Permission / Role / User (Mongoose)</td><td class="ok">Hoàn thành</td><td>roles là mảng ObjectId; passwordHash <code>select:false</code></td></tr>
+  <tr><td>Seed 10 quyền, 4 vai trò hệ thống + vai trò tự tạo <code>tro-giang</code>, 13 người dùng</td><td class="ok">Hoàn thành</td><td><code>npm run seed</code>, mật khẩu lấy từ biến môi trường</td></tr>
+  <tr><td>Đăng nhập JWT <code>POST /auth/tokens</code>, <code>GET /me</code></td><td class="ok">Hoàn thành</td><td>JWT chỉ chứa <code>sub</code>; quyền đọc lại từ DB mỗi request</td></tr>
+  <tr><td>API Users (danh sách, tìm, lọc, phân trang, tạo, sửa, khóa, xóa mềm, gán/gỡ vai trò)</td><td class="ok">Hoàn thành</td><td></td></tr>
+  <tr><td>API Roles + Permissions</td><td class="ok">Hoàn thành</td><td></td></tr>
+  <tr><td>Quy tắc nghiệp vụ BR-01 … BR-09</td><td class="ok">Hoàn thành</td><td>Kiểm bằng Postman T01–T24</td></tr>
+  <tr><td>Frontend React: đăng nhập, trang Người dùng, Vai trò, Hồ sơ; ẩn/hiện theo quyền</td><td class="ok">Hoàn thành</td><td>1 file <code>frontend/index.html</code></td></tr>
+  <tr><td>Responsive (≤ 768px)</td><td class="ok">Hoàn thành</td><td>bảng cuộn ngang, nút ≥ 44px</td></tr>
+  <tr><td>Triển khai online</td><td class="ok">Hoàn thành</td><td>Vercel (2 project) + MongoDB Atlas</td></tr>
+  <tr><td>Mở rộng</td><td class="ok">Hoàn thành</td><td><code>PATCH /me</code>, <code>PUT /me/password</code>, <code>GET /users/:id/permissions</code> (kèm grantedBy), <code>GET /roles/:id/users</code>, ETag/304 cho <code>/permissions</code>, <code>/health</code>, nhật ký thao tác ở Frontend</td></tr>
+</table>
+
+<h1>3. Quá trình phát triển</h1>
+<h2>3.1 Lịch sử commit (git log)</h2>
+<pre>11ebd41 rbac-app: Vercel serverless entry for backend, README with run and deploy steps
+252355a rbac-app: React frontend - login, users/roles pages, permission-based UI, profile, activity log
+0bd330c rbac-app: Postman collection T01-T24 with status/error-code tests
+df511fc rbac-app: roles and permissions API, BR-05/BR-06 checks, ETag/304 for permission catalog
+7faaf7a rbac-app: users API - search/filter/paging, create, partial update, lock, soft delete, assign/remove roles
+d96bcd7 rbac-app: JWT auth middleware, POST /auth/tokens, GET /me, PATCH /me, PUT /me/password
+2909015 rbac-app: seed permissions, default roles and minimum data
+83b2bb1 rbac-app: Express server, unified error format, CORS whitelist, shared HTTP utils
+4f6f890 rbac-app: init backend project and Mongoose models (Permission, Role, User)</pre>
+<h2>3.2 Cây thư mục</h2>
+<pre>rbac-app/
+├── README.md
+├── backend/
+│   ├── api/index.js           entry serverless (Vercel)
+│   ├── server.js              entry chạy local
+│   ├── app.js                 CORS, JSON, Cache-Control, kết nối DB, router, xử lý lỗi
+│   ├── db.js                  kết nối MongoDB (cache promise cho serverless)
+│   ├── middleware/auth.js     authenticate + requirePermission
+│   ├── models/                Permission.js, Role.js, User.js
+│   ├── routes/                auth.js, users.js, roles.js, permissions.js
+│   ├── utils/                 http.js, validate.js, rbac.js
+│   ├── seed.js, vercel.json, package.json, .env.example
+├── frontend/index.html        React 18 + Axios (CDN)
+└── postman/IT4409-Ex4-RBAC.postman_collection.json</pre>
+
+<h1>4. Kiến trúc</h1>
+<h2>4.1 Sơ đồ triển khai (S00)</h2>
+<pre>Trình duyệt ──HTTPS──▶ https://it4409.vercel.app/rbac-app/frontend/   (Vercel, file tĩnh)
+     │                      React 18 + Axios, token trong sessionStorage
+     │  fetch/XHR + Authorization: Bearer &lt;JWT&gt;   (CORS: Origin https://it4409.vercel.app)
+     ▼
+https://it4409-rbac-api.vercel.app/api/v1   (Vercel Serverless Function, api/index.js → Express app)
+     │  authenticate → requirePermission → handler
+     ▼  mongodb+srv (TLS)
+MongoDB Atlas – database it4409_rbac (permissions, roles, users)</pre>
+<h2>4.2 Sai khác so với đặc tả</h2>
+<ul>
+  <li>Backend chạy dạng serverless trên Vercel nên kết nối MongoDB được tạo trong middleware và cache lại (<code>db.js</code>) thay vì kết nối một lần lúc khởi động như <code>server.js</code>.</li>
+  <li><code>GET /permissions</code> trả ETag và hỗ trợ 304 (mở rộng). Không có thay đổi nào về hợp đồng API bắt buộc.</li>
+</ul>
+<h2>4.3 Bản đồ endpoint → mã nguồn (commit 11ebd41)</h2>
+<table>
+  <tr><th>Endpoint</th><th>Quyền</th><th>File:dòng</th></tr>
+  <tr><td>POST /auth/tokens</td><td>—</td><td>routes/auth.js:17</td></tr>
+  <tr><td>GET /me · PATCH /me · PUT /me/password</td><td>đăng nhập</td><td>routes/auth.js:45, 50, 63</td></tr>
+  <tr><td>GET /users</td><td>users:read</td><td>routes/users.js:76</td></tr>
+  <tr><td>POST /users</td><td>users:create</td><td>routes/users.js:92</td></tr>
+  <tr><td>GET /users/:userId</td><td>users:read</td><td>routes/users.js:152</td></tr>
+  <tr><td>PATCH /users/:userId</td><td>users:update</td><td>routes/users.js:155</td></tr>
+  <tr><td>DELETE /users/:userId</td><td>users:delete</td><td>routes/users.js:185</td></tr>
+  <tr><td>GET /users/:userId/roles</td><td>users:read</td><td>routes/users.js:197</td></tr>
+  <tr><td>PUT /users/:userId/roles/:roleId</td><td>roles:assign</td><td>routes/users.js:203</td></tr>
+  <tr><td>DELETE /users/:userId/roles/:roleId</td><td>roles:assign</td><td>routes/users.js:217</td></tr>
+  <tr><td>GET /users/:userId/permissions (mở rộng)</td><td>users:read</td><td>routes/users.js:236</td></tr>
+  <tr><td>GET /roles · POST /roles</td><td>roles:read · roles:create</td><td>routes/roles.js:69, 95</td></tr>
+  <tr><td>GET · PATCH · DELETE /roles/:roleId</td><td>roles:read · roles:update · roles:delete</td><td>routes/roles.js:128, 133, 146</td></tr>
+  <tr><td>GET · PUT /roles/:roleId/permissions</td><td>roles:read · roles:update</td><td>routes/roles.js:159, 165</td></tr>
+  <tr><td>GET /roles/:roleId/users (mở rộng)</td><td>roles:read + users:read</td><td>routes/roles.js:196</td></tr>
+  <tr><td>GET /permissions</td><td>permissions:read</td><td>routes/permissions.js:10</td></tr>
+  <tr><td>GET /health</td><td>—</td><td>app.js:44</td></tr>
+</table>
+
+<h1>5. Triển khai</h1>
+<table>
+  <tr><th>Hạng mục</th><th>Nội dung</th></tr>
+  <tr><td>Nền tảng</td><td>Vercel (Hobby) cho cả Frontend và Backend; MongoDB Atlas cho CSDL</td></tr>
+  <tr><td>Biến môi trường Backend (chỉ tên)</td><td><code>MONGODB_URI</code>, <code>JWT_SECRET</code>, <code>ACCESS_TOKEN_TTL</code>, <code>CORS_ORIGINS</code> (= <code>https://it4409.vercel.app</code>)</td></tr>
+  <tr><td>Các bước</td><td>(1) Push mã lên GitHub. (2) Vercel → New Project → chọn repo IT4409, Root Directory <code>rbac-app/backend</code>, Framework Preset <code>Other</code>, đặt tên <code>it4409-rbac-api</code>. (3) Khai báo biến môi trường, Deploy. (4) Atlas → Network Access cho phép <code>0.0.0.0/0</code> (Vercel không có IP cố định). (5) Chạy <code>npm run seed</code> từ máy với <code>MONGODB_URI</code> của Atlas. (6) Frontend dùng project Vercel sẵn có của repo, tự chọn <code>API_BASE</code> online khi không chạy ở localhost.</td></tr>
+  <tr><td>Sự cố gặp phải</td><td>Docker Desktop không khởi động được nên không chạy được MongoDB local bằng Docker; chuyển sang <code>mongodb-memory-server</code> để phát triển và chạy kiểm thử.</td></tr>
+</table>
+<div class="todo">Ảnh S01 (trang Vercel của Backend, thấy commit hash) và S02 (Atlas Network Access + collection users): chụp bổ sung trên bản online.</div>
+
+<h1>6. Ảnh chụp giao diện</h1>
+<figure><img src="img/S03.jpg"><figcaption>Hình S03. Đăng nhập sai mật khẩu: hiển thị thông điệp của server (401 INVALID_CREDENTIALS).</figcaption></figure>
+<figure><img src="img/S04.jpg"><figcaption>Hình S04. Đăng nhập bằng tài khoản của tôi (super-admin): header hiện họ tên, email, vai trò; nút Khóa/Xóa của chính mình bị vô hiệu.</figcaption></figure>
+<div class="todo">S05 (user-manager), S06 (member chỉ có tab Hồ sơ): chụp bổ sung bằng tài khoản gv.manager / gv.member.</div>
+<figure><img src="img/S07.jpg"><figcaption>Hình S07. Danh sách người dùng: STT, badge vai trò, trạng thái, phân trang (5 dòng/trang, tổng 14, trang 1/3).</figcaption></figure>
+<figure><img src="img/S08a.jpg"><figcaption>Hình S08a. Modal Thêm người dùng: lỗi validation dưới từng ô.</figcaption></figure>
+<figure><img src="img/S08b.jpg"><figcaption>Hình S08b. Lỗi trùng email (409 EMAIL_ALREADY_EXISTS) từ server hiển thị dưới ô Email.</figcaption></figure>
+<figure><img src="img/S09a.jpg"><figcaption>Hình S09a. Modal Gán vai trò (vai trò vượt quyền của người thao tác sẽ bị vô hiệu kèm ghi chú).</figcaption></figure>
+<figure><img src="img/S09b.jpg"><figcaption>Hình S09b. Sau khi lưu (Promise.allSettled cho các request PUT/DELETE song song), badge vai trò cập nhật.</figcaption></figure>
+<figure><img src="img/S10a.jpg"><figcaption>Hình S10a. Trang Vai trò: vai trò tự tạo <code>tro-giang</code>, danh sách quyền, số người dùng, loại hệ thống/tùy chỉnh.</figcaption></figure>
+<figure><img src="img/S10b.jpg"><figcaption>Hình S10b. Modal sửa vai trò: checkbox quyền nhóm theo resource.</figcaption></figure>
+<figure><img src="img/S10c.jpg"><figcaption>Hình S10c. Mở rộng: danh sách người dùng đang mang vai trò (GET /roles/:id/users).</figcaption></figure>
+<figure><img src="img/S11.jpg"><figcaption>Hình S11. Xóa vai trò đang được gán: thông báo 409 ROLE_IN_USE.</figcaption></figure>
+<div class="todo">S12 (preflight OPTIONS + Access-Control-*), S13 (header Authorization), S14 (giao diện điện thoại): chụp bổ sung bằng DevTools trên bản online.</div>
+
+<h1>7. Kiểm thử</h1>
+<p>Collection gồm 43 request (bước chuẩn bị, T01–T24, dọn dẹp) và 84 assertion, chạy bằng Newman: <b>43/43 request, 84/84 assertion đạt, 0 lỗi</b> (local). Lệnh: <code>npx newman run postman/IT4409-Ex4-RBAC.postman_collection.json --env-var baseUrl=&lt;URL&gt;/api/v1 ...</code></p>
+<div class="todo">S15: chạy Collection Runner với <code>baseUrl</code> online rồi chụp.</div>
+<table>
+  <tr><th>#</th><th>Ca kiểm thử</th><th>Mong đợi</th><th>Kết quả</th></tr>
+  <tr><td>T01</td><td>GET /users không có token</td><td>401 UNAUTHENTICATED</td><td class="ok">Đạt</td></tr>
+  <tr><td>T02</td><td>GET /users bằng member</td><td>403 FORBIDDEN</td><td class="ok">Đạt</td></tr>
+  <tr><td>T03</td><td>GET /users?page=2&amp;limit=3&amp;sort=fullName (auditor)</td><td>200, meta đúng, sắp xếp đúng</td><td class="ok">Đạt</td></tr>
+  <tr><td>T04</td><td>GET /users?q=nguyen&amp;status=active</td><td>200, chỉ người khớp và active</td><td class="ok">Đạt</td></tr>
+  <tr><td>T05</td><td>GET /users?limit=500</td><td>400 INVALID_QUERY_PARAMETER</td><td class="ok">Đạt</td></tr>
+  <tr><td>T06</td><td>POST /users hợp lệ (user-manager)</td><td>201 + Location, không lộ passwordHash</td><td class="ok">Đạt</td></tr>
+  <tr><td>T07</td><td>POST /users trùng email</td><td>409 EMAIL_ALREADY_EXISTS</td><td class="ok">Đạt</td></tr>
+  <tr><td>T08</td><td>POST /users mật khẩu "123"</td><td>400 VALIDATION_ERROR (WEAK_PASSWORD)</td><td class="ok">Đạt</td></tr>
+  <tr><td>T09</td><td>POST /users kèm roleIds super-admin</td><td>403 PRIVILEGE_ESCALATION</td><td class="ok">Đạt</td></tr>
+  <tr><td>T10</td><td>PATCH chỉ đổi phone</td><td>200, các trường khác giữ nguyên</td><td class="ok">Đạt</td></tr>
+  <tr><td>T11</td><td>PATCH gửi roles</td><td>400 FIELD_NOT_ALLOWED</td><td class="ok">Đạt</td></tr>
+  <tr><td>T12</td><td>Tự khóa chính mình</td><td>403 SELF_ACTION_FORBIDDEN</td><td class="ok">Đạt</td></tr>
+  <tr><td>T13a–c</td><td>Gán auditor 2 lần, xem roles</td><td>204, 204, không trùng</td><td class="ok">Đạt</td></tr>
+  <tr><td>T14</td><td>user-manager gán super-admin</td><td>403 PRIVILEGE_ESCALATION</td><td class="ok">Đạt</td></tr>
+  <tr><td>T15a–b</td><td>Gỡ user-manager của A, A dùng token cũ</td><td>204, rồi 403 FORBIDDEN</td><td class="ok">Đạt</td></tr>
+  <tr><td>T16</td><td>DELETE /users bằng user-manager</td><td>403 FORBIDDEN</td><td class="ok">Đạt</td></tr>
+  <tr><td>T17a–c</td><td>Super-admin xóa; GET lại; người bị xóa đăng nhập</td><td>204; 404 USER_NOT_FOUND; 401 INVALID_CREDENTIALS</td><td class="ok">Đạt</td></tr>
+  <tr><td>T18</td><td>GET /users/abc</td><td>404 USER_NOT_FOUND</td><td class="ok">Đạt</td></tr>
+  <tr><td>T19</td><td>POST /roles mã trùng</td><td>409 ROLE_CODE_EXISTS</td><td class="ok">Đạt</td></tr>
+  <tr><td>T20</td><td>PUT permissions của member (vai trò hệ thống)</td><td>409 SYSTEM_ROLE_PROTECTED</td><td class="ok">Đạt</td></tr>
+  <tr><td>T21</td><td>DELETE vai trò đang dùng</td><td>409 ROLE_IN_USE</td><td class="ok">Đạt</td></tr>
+  <tr><td>T22</td><td>PUT permissions có <code>users:fly</code></td><td>400 PERMISSION_NOT_FOUND</td><td class="ok">Đạt</td></tr>
+  <tr><td>T23</td><td>member gửi kèm <code>X-User-Role: admin</code></td><td>403 (server bỏ qua header client)</td><td class="ok">Đạt</td></tr>
+  <tr><td>T24</td><td>Body JSON hỏng</td><td>400 MALFORMED_JSON</td><td class="ok">Đạt</td></tr>
+</table>
+<p>Kiểm thử thêm bằng script (30/31 đạt; ca còn lại là ETag: <code>fetch()</code> tự thêm <code>Cache-Control: no-cache</code> vào request có điều kiện nên nhận 200 – kiểm lại bằng curl nhận đúng 304): 404 JSON cho endpoint lạ, <code>q=(((</code> không gây lỗi regex, <code>q=a</code> → 400, <code>sort=password</code> → 400, email của tài khoản đã xóa mềm vẫn bị coi là trùng (BR-01), không gỡ được super-admin cuối cùng (BR-04), preflight CORS từ origin lạ bị từ chối.</p>
+<div class="todo">S16 (kiểm thử bảo mật thủ công trong Console): chụp bổ sung.</div>
+
+<h1>8. Phân tích</h1>
+<h2>Câu 1. Lần theo request PUT /users/:userId/roles/:roleId</h2>
+<table>
+  <tr><th>#</th><th>Hàm / middleware</th><th>Vị trí</th><th>Việc làm với request</th></tr>
+  <tr><td>1</td><td>cors(...)</td><td>app.js:15</td><td>Kiểm Origin có trong <code>CORS_ORIGINS</code>, thêm header Access-Control-*</td></tr>
+  <tr><td>2</td><td>express.json</td><td>app.js:24</td><td>Request không có body; bỏ qua</td></tr>
+  <tr><td>3</td><td>Cache-Control: no-store</td><td>app.js:27</td><td>Đặt header chống cache</td></tr>
+  <tr><td>4</td><td>Middleware kết nối DB</td><td>app.js:33</td><td>Dùng lại kết nối đã cache (<code>db.js</code>)</td></tr>
+  <tr><td>5</td><td>Router /api/v1/users</td><td>app.js:46</td><td>Chuyển tới <code>routes/users.js</code></td></tr>
+  <tr><td>6</td><td>authenticate</td><td>middleware/auth.js:6</td><td>Đọc Bearer token, verify HS256, tải user + populate roles (dòng 19), tính <code>req.permissions</code> (dòng 25)</td></tr>
+  <tr><td>7</td><td>requirePermission("roles:assign")</td><td>middleware/auth.js:30</td><td>user-manager có roles:assign → cho qua</td></tr>
+  <tr><td>8</td><td>loadUser</td><td>routes/users.js:30</td><td>Kiểm ObjectId, tìm người dùng chưa xóa, 404 nếu không có</td></tr>
+  <tr><td>9</td><td>loadRole</td><td>routes/users.js:41</td><td>Tìm vai trò auditor, 404 nếu không có</td></tr>
+  <tr><td>10</td><td>handler</td><td>routes/users.js:203</td><td><code>missingPermissions</code> (utils/rbac.js) so quyền của auditor với quyền của người thao tác; đủ → <code>$addToSet</code> rồi 204</td></tr>
+</table>
+<p>Nếu thay auditor bằng super-admin, request đi qua bước 1–9 và dừng ở bước 10: super-admin có <code>users:delete</code>, <code>roles:create</code>… mà user-manager không có, nên trả <b>403 PRIVILEGE_ESCALATION</b> (BR-02) – không ai được trao quyền mình không có.</p>
+<div class="todo">S17: tạm thêm <code>console.log([...req.permissions])</code> trước <code>requirePermission</code>, chụp log, rồi xóa.</div>
+
+<h2>Câu 2. Thí nghiệm "phá" code (b)</h2>
+<p>Dòng <code>routes/users.js:85</code>: <code>{ $regex: escapeRegex(q.q.trim()), $options: "i" }</code>. Khi bỏ <code>escapeRegex</code>, <code>GET /users?q=(((</code> thì chuỗi <code>(((</code> được MongoDB hiểu là biểu thức chính quy sai cú pháp, truy vấn lỗi và handler lỗi chung trả <b>500 INTERNAL_ERROR</b>; khi có <code>escapeRegex</code> (bản hiện tại) request trả 200 với danh sách rỗng (đã kiểm bằng script bổ sung). Trong hệ thống thật, người dùng có thể gửi biểu thức chính quy tùy ý (ví dụ <code>(a+)+$</code>) gây ReDoS làm nghẽn CSDL, hoặc dùng <code>.*</code> để dò toàn bộ dữ liệu. T01–T24 không phát hiện lỗi này; script kiểm thử bổ sung có ca <code>q=(((</code> và phát hiện được.</p>
+<div class="todo">S18: chụp kết quả khi phá và sau khi khôi phục.</div>
+
+<h2>Câu 3. Đoạn mã khó nhất</h2>
+<pre>// routes/roles.js:172-191 – PUT /roles/:roleId/permissions
+const perms = [...new Set(body.permissions)].sort();               // bỏ trùng, chuẩn hóa thứ tự
+const unknown = await findUnknownPermissions(perms);               // mã quyền không có trong danh mục
+if (unknown.length) return permissionNotFound(res, unknown);       // 400 PERMISSION_NOT_FOUND
+if (req.role.isSystem) return fail(res, 409, "SYSTEM_ROLE_PROTECTED", ...);
+const current = req.role.permissions;
+const changed = [...perms.filter((p) =&gt; !current.includes(p)),   // quyền thêm vào
+                 ...current.filter((p) =&gt; !perms.includes(p))];   // quyền bị bớt đi
+const missing = missingPermissions(changed, req.permissions);
+if (missing.length) return fail(res, 403, "PRIVILEGE_ESCALATION", ...);
+req.role.permissions = perms;
+await req.role.save();</pre>
+<p>Permalink: <a href="https://github.com/tjeulong116/IT4409/blob/11ebd41/rbac-app/backend/routes/roles.js#L165-L193">roles.js#L165-L193</a>. (1) Chuẩn hóa danh sách quyền, từ chối mã quyền lạ (400), chặn đổi vai trò hệ thống (409), rồi tính <i>tập thay đổi</i> (thêm + bớt) và chỉ cho phép nếu người sửa có mọi quyền trong tập đó (403), cuối cùng lưu. (2) Chỗ khó là chọn tập cần kiểm: kiểm toàn bộ bộ quyền mới thì người sửa bị chặn chỉ vì vai trò sẵn có một quyền họ không có; chỉ kiểm quyền thêm vào thì lại cho phép tước quyền mình không quản lý. Thứ tự 400 → 409 → 403 cũng phải cố định để kết quả T20, T22 ổn định. (3) Commit <code>df511fc</code>.</p>
+
+<h2>Câu 4. 401 hay 403</h2>
+<table>
+  <tr><th>Mã</th><th>Vị trí</th><th>error.code</th></tr>
+  <tr><td>401</td><td>middleware/auth.js:8</td><td>UNAUTHENTICATED (thiếu token)</td></tr>
+  <tr><td>401</td><td>middleware/auth.js:15 / 16</td><td>TOKEN_EXPIRED / INVALID_TOKEN</td></tr>
+  <tr><td>401</td><td>middleware/auth.js:20</td><td>INVALID_TOKEN (user bị khóa/xóa sau khi có token)</td></tr>
+  <tr><td>401</td><td>routes/auth.js:30</td><td>INVALID_CREDENTIALS</td></tr>
+  <tr><td>403</td><td>routes/auth.js:33</td><td>ACCOUNT_LOCKED</td></tr>
+  <tr><td>403</td><td>middleware/auth.js:34</td><td>FORBIDDEN (thiếu quyền)</td></tr>
+  <tr><td>403</td><td>routes/users.js:107; routes/roles.js:113; users.js:203–211 …</td><td>FORBIDDEN / PRIVILEGE_ESCALATION</td></tr>
+  <tr><td>403</td><td>routes/users.js:166, 188, 219</td><td>SELF_ACTION_FORBIDDEN</td></tr>
+</table>
+<p>Cặp dễ nhầm: tài khoản bị khóa. Khi <i>đăng nhập</i> với đúng mật khẩu → 403 ACCOUNT_LOCKED (đã biết là ai, nhưng không được phép vào); khi <i>đang dùng token</i> mà bị khóa → 401 INVALID_TOKEN vì phiên đăng nhập không còn hợp lệ, client phải đăng nhập lại. Frontend: 401 bị interceptor bắt tập trung (frontend/index.html:170), xóa token và phát sự kiện <code>auth:expired</code> để quay về màn hình đăng nhập; 403 không đăng xuất mà hiện toast lỗi và tải lại <code>/me</code> (dòng 384, 741) để giao diện ẩn các nút không còn quyền.</p>
+
+<h2>Câu 5. Thu hồi quyền có hiệu lực ngay</h2>
+<p>Dòng gây ra: <code>middleware/auth.js:19</code> và <code>:25</code> – mỗi request đều tải lại user và vai trò từ DB rồi tính lại <code>req.permissions</code>; JWT chỉ chứa <code>sub</code>. Vì vậy khi B gỡ vai trò user-manager của A, request tiếp theo của A (vd. GET /users) nhận <b>403 FORBIDDEN</b> ngay (đã kiểm bằng T15a–b). Nếu lưu quyền trong JWT, A vẫn thao tác được tới khi token hết hạn (tối đa <code>ACCESS_TOKEN_TTL</code> = 3600 giây). Giao diện của A hiện toast lỗi và gọi lại <code>/me</code>, các tab/nút không còn quyền biến mất.</p>
+<div class="todo">S19: hai cửa sổ cạnh nhau trên bản online.</div>
+
+<h2>Câu 6. Một lỗi thật đã gặp và sửa</h2>
+<table>
+  <tr><th>Hạng mục</th><th>Nội dung</th></tr>
+  <tr><td>Triệu chứng</td><td>Newman báo <code>SyntaxError: Identifier 'data' has already been declared</code> ở T03, T04; các assertion của hai request đó không chạy.</td></tr>
+  <tr><td>Giả thuyết đã thử</td><td>(1) Response sai định dạng → gọi lại bằng curl thấy đúng. (2) Lỗi trong biến collection → không phải. (3) Script test khai báo trùng biến với script cấp collection.</td></tr>
+  <tr><td>Công cụ</td><td>Newman CLI, curl, đọc JSON collection</td></tr>
+  <tr><td>Nguyên nhân gốc</td><td>Sandbox Postman ghép script cấp collection và cấp request vào cùng phạm vi; cả hai cùng khai báo <code>const data</code>.</td></tr>
+  <tr><td>Sửa</td><td>Đổi tên biến trong script request thành <code>rows</code>; chạy lại 84/84 assertion đạt (commit <code>0bd330c</code>).</td></tr>
+  <tr><td>Rút ra</td><td>Script test Postman nên bọc trong khối riêng hoặc đặt tên biến không trùng; luôn chạy collection bằng Newman trước khi nộp.</td></tr>
+</table>
+
+<h2>Câu 7. Quyết định thiết kế: lưu token ở sessionStorage</h2>
+<p>Phương án: localStorage, sessionStorage, cookie HttpOnly. Chọn <b>sessionStorage</b> (frontend/index.html:103). Được: token mất khi đóng tab, mỗi tab một phiên riêng (tiện thử hai vai trò cạnh nhau), không cần cấu hình cookie cross-site giữa hai tên miền Vercel. Mất: vẫn đọc được bằng JavaScript nên nếu trang bị XSS thì lộ token; người dùng phải đăng nhập lại khi mở tab mới. Nếu Frontend và Backend chung một tên miền, tôi sẽ đổi sang cookie HttpOnly + SameSite=Strict để chống XSS đánh cắp token.</p>
+
+<h2>Câu 8. CORS trên bản triển khai</h2>
+<p>(1) Origin Frontend: <code>https://it4409.vercel.app</code>. <code>CORS_ORIGINS=https://it4409.vercel.app</code> (local thêm <code>http://127.0.0.1:5500,http://localhost:5500</code>). (2) Header preflight do <code>app.js:15</code> cấu hình: <code>Access-Control-Allow-Origin: https://it4409.vercel.app</code> (chỉ đúng origin được phép), <code>Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE</code>, <code>Access-Control-Allow-Headers: Authorization,Content-Type,If-None-Match</code>, <code>Access-Control-Max-Age: 600</code> (trình duyệt cache kết quả preflight 10 phút), <code>Access-Control-Expose-Headers: Location,ETag</code> (cho JS đọc hai header này). (3) Gọi từ Console của https://example.com: preflight không có <code>Access-Control-Allow-Origin</code> nên trình duyệt chặn, <code>fetch</code> báo lỗi CORS. Postman gọi được vì CORS là cơ chế của trình duyệt bảo vệ người dùng; Postman không áp chính sách same-origin – đó là lý do bảo mật thật phải nằm ở JWT + kiểm quyền phía server.</p>
+
+<h2>Câu 9. Mở rộng: quản lý theo khoa</h2>
+<ul>
+  <li>Dữ liệu: thêm <code>departmentId</code> vào User (models/User.js) và collection Department; thêm permission phạm vi, ví dụ <code>users:read:own-dept</code> hoặc đánh dấu vai trò có <code>scope: "department"</code>.</li>
+  <li>Middleware: <code>authenticate</code> nạp thêm khoa của người thao tác; <code>requirePermission</code> trả về phạm vi (toàn hệ thống / theo khoa).</li>
+  <li>routes/users.js: <code>listUsers</code> thêm điều kiện <code>departmentId</code> khi phạm vi là khoa; <code>loadUser</code> trả 404 nếu người dùng khác khoa (tránh lộ sự tồn tại); POST/PATCH không cho đổi <code>departmentId</code> sang khoa khác.</li>
+  <li>Chống leo thang: ngoài so quyền, phải kiểm cả phạm vi – quản lý khoa không được gán vai trò phạm vi toàn hệ thống và không được gán vai trò cho người khoa khác.</li>
+  <li>Rủi ro mới: lọt dữ liệu qua endpoint quên lọc theo khoa (IDOR), qua <code>GET /roles/:id/users</code>, hoặc qua thông báo lỗi 409 trùng email tiết lộ người khoa khác.</li>
+</ul>
+
+<h2>Câu 10. Hạn chế và hướng cải thiện</h2>
+<ol>
+  <li>Không giới hạn số lần đăng nhập sai → thêm rate limit theo IP/email (express-rate-limit + lưu đếm trong Redis/Mongo).</li>
+  <li>Không có refresh token và không thu hồi được token đã phát → thêm refresh token xoay vòng lưu trong DB, access token ngắn hạn.</li>
+  <li>Mỗi request tải lại user + populate roles (2 truy vấn) → cache quyền ngắn hạn kèm phiên bản (permissionsVersion) để vẫn thu hồi ngay.</li>
+  <li>Frontend dùng Babel trong trình duyệt nên tải chậm → build bằng Vite, tách component, thêm kiểm thử giao diện.</li>
+</ol>
+
+<h1>9. Khai báo sử dụng AI</h1>
+<table>
+  <tr><th>#</th><th>Công cụ</th><th>Mục đích</th><th>Nội dung / kết quả</th><th>Kiểm chứng</th></tr>
+  <tr><td>1</td><td>Claude (Claude Code)</td><td>Sinh mã Backend</td><td>Theo đặc tả đề bài, AI viết models, middleware, routes, seed</td><td>Chạy Postman T01–T24 bằng Newman (84/84 đạt) và script kiểm thử bổ sung; đọc lại từng route</td></tr>
+  <tr><td>2</td><td>Claude</td><td>Sinh mã Frontend</td><td>AI viết <code>frontend/index.html</code> (React + Axios)</td><td>Thử thủ công trên trình duyệt; phát hiện và sửa 2 lỗi CSS (checkbox bị kéo giãn, mã vai trò xuống dòng)</td></tr>
+  <tr><td>3</td><td>Claude</td><td>Kiểm thử, triển khai, báo cáo</td><td>Collection Postman, cấu hình Vercel, bản nháp báo cáo</td><td>Đối chiếu số dòng/commit trong báo cáo với mã nguồn thật</td></tr>
+</table>
+<p>AI gợi ý chưa đúng: kiểm tra ETag bằng <code>fetch()</code> báo thất bại; kiểm lại bằng curl cho thấy server trả 304 đúng, nguyên nhân là <code>fetch()</code> tự thêm <code>Cache-Control: no-cache</code> vào request có điều kiện. Script Postman do AI sinh khai báo trùng biến (Câu 6).</p>
+
+<h1>10. Tự đánh giá và bài học</h1>
+<p>Hoàn thành đủ chức năng bắt buộc và các phần mở rộng; mọi quy tắc nghiệp vụ được kiểm bằng test tự động. Bài học: phân quyền phải kiểm ở server theo permission (không theo tên vai trò), đọc lại quyền từ DB để thu hồi có hiệu lực ngay, và thiết kế mã lỗi thống nhất giúp Frontend xử lý lỗi gọn hơn nhiều.</p>
+
+<h2>Cam kết</h2>
+<p>Tôi cam kết nội dung báo cáo phản ánh đúng sản phẩm đã nộp; việc sử dụng AI đã được khai báo đầy đủ ở mục 9.</p>
+<p style="text-align:right">Hà Nội, ngày 13 tháng 12 năm 2026<br>Nguyễn Minh Hiếu</p>
+</body>
+</html>
