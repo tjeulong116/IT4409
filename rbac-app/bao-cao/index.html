@@ -36,7 +36,7 @@
   <tr><th style="width:32%">Hạng mục</th><th>Giá trị</th></tr>
   <tr><td>Kho mã nguồn (public)</td><td><a href="https://github.com/tjeulong116/IT4409/tree/main/rbac-app">https://github.com/tjeulong116/IT4409/tree/main/rbac-app</a></td></tr>
   <tr><td>Frontend online</td><td><a href="https://it4409.vercel.app/rbac-app/frontend/">https://it4409.vercel.app/rbac-app/frontend/</a></td></tr>
-  <tr><td>Backend online (base URL)</td><td><a href="https://it4409-rbac-api.vercel.app/api/v1">https://it4409-rbac-api.vercel.app/api/v1</a> (kiểm tra sống: <code>/api/v1/health</code>)</td></tr>
+  <tr><td>Backend online (base URL)</td><td><a href="https://it4409-rbac-api-20235328.vercel.app/api/v1">https://it4409-rbac-api-20235328.vercel.app/api/v1</a> (kiểm tra sống: <code>/api/v1/health</code>)</td></tr>
   <tr><td>Commit nộp bài</td><td><code>11ebd41</code> (nhánh <code>main</code>)</td></tr>
   <tr><td>Collection Postman</td><td><code>rbac-app/postman/IT4409-Ex4-RBAC.postman_collection.json</code></td></tr>
   <tr><td>Môi trường</td><td>Node.js 24, Express 5.3, Mongoose 9.13, MongoDB Atlas (DB <code>it4409_rbac</code>), React 18 + Axios qua CDN, Vercel (Frontend + Backend serverless)</td></tr>
@@ -98,7 +98,7 @@ d96bcd7 rbac-app: JWT auth middleware, POST /auth/tokens, GET /me, PATCH /me, PU
      │                      React 18 + Axios, token trong sessionStorage
      │  fetch/XHR + Authorization: Bearer &lt;JWT&gt;   (CORS: Origin https://it4409.vercel.app)
      ▼
-https://it4409-rbac-api.vercel.app/api/v1   (Vercel Serverless Function, api/index.js → Express app)
+https://it4409-rbac-api-20235328.vercel.app/api/v1   (Vercel Serverless Function, api/index.js → Express app)
      │  authenticate → requirePermission → handler
      ▼  mongodb+srv (TLS)
 MongoDB Atlas – database it4409_rbac (permissions, roles, users)</pre>
@@ -134,7 +134,7 @@ MongoDB Atlas – database it4409_rbac (permissions, roles, users)</pre>
   <tr><th>Hạng mục</th><th>Nội dung</th></tr>
   <tr><td>Nền tảng</td><td>Vercel (Hobby) cho cả Frontend và Backend; MongoDB Atlas cho CSDL</td></tr>
   <tr><td>Biến môi trường Backend (chỉ tên)</td><td><code>MONGODB_URI</code>, <code>JWT_SECRET</code>, <code>ACCESS_TOKEN_TTL</code>, <code>CORS_ORIGINS</code> (= <code>https://it4409.vercel.app</code>)</td></tr>
-  <tr><td>Các bước</td><td>(1) Push mã lên GitHub. (2) Vercel → New Project → chọn repo IT4409, Root Directory <code>rbac-app/backend</code>, Framework Preset <code>Other</code>, đặt tên <code>it4409-rbac-api</code>. (3) Khai báo biến môi trường, Deploy. (4) Atlas → Network Access cho phép <code>0.0.0.0/0</code> (Vercel không có IP cố định). (5) Chạy <code>npm run seed</code> từ máy với <code>MONGODB_URI</code> của Atlas. (6) Frontend dùng project Vercel sẵn có của repo, tự chọn <code>API_BASE</code> online khi không chạy ở localhost.</td></tr>
+  <tr><td>Các bước</td><td>(1) Push mã lên GitHub. (2) Vercel → New Project → chọn repo IT4409, Root Directory <code>rbac-app/backend</code>, Framework Preset <code>Other</code>, đặt tên <code>it4409-rbac-api-20235328</code>. (3) Khai báo biến môi trường, Deploy. (4) Atlas → Network Access cho phép <code>0.0.0.0/0</code> (Vercel không có IP cố định). (5) Chạy <code>npm run seed</code> từ máy với <code>MONGODB_URI</code> của Atlas. (6) Frontend dùng project Vercel sẵn có của repo, tự chọn <code>API_BASE</code> online khi không chạy ở localhost.</td></tr>
   <tr><td>Sự cố gặp phải</td><td>Docker Desktop không khởi động được nên không chạy được MongoDB local bằng Docker; chuyển sang <code>mongodb-memory-server</code> để phát triển và chạy kiểm thử.</td></tr>
 </table>
 <div class="todo">Ảnh S01 (trang Vercel của Backend, thấy commit hash) và S02 (Atlas Network Access + collection users): chụp bổ sung trên bản online.</div>

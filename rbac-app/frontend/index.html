@@ -95,7 +95,7 @@
     // Trang mở ở máy local (Live Server :5500) gọi backend local; bản online gọi backend online.
     // Làm Frontend với mock server của giảng viên: chỉ đổi API_BASE = "<MOCK_URL>/good/api/v1".
     const LOCAL_API = "http://localhost:3001/api/v1";
-    const ONLINE_API = "https://it4409-rbac-api.vercel.app/api/v1";
+    const ONLINE_API = "https://it4409-rbac-api-20235328.vercel.app/api/v1";
     const API_BASE = ["localhost", "127.0.0.1"].includes(window.location.hostname) ? LOCAL_API : ONLINE_API;
 
     const TOKEN_KEY = "rbac_token";

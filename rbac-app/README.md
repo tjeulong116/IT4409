@@ -5,7 +5,7 @@ Nguyễn Minh Hiếu – MSSV 20235328
 | Phần | Công nghệ | Online |
 |---|---|---|
 | Frontend | React 18 (CDN) + Axios, 1 file `frontend/index.html` | https://it4409.vercel.app/rbac-app/frontend/ |
-| Backend | Node.js + Express 5 + Mongoose 9 + JWT | https://it4409-rbac-api.vercel.app/api/v1/health |
+| Backend | Node.js + Express 5 + Mongoose 9 + JWT | https://it4409-rbac-api-20235328.vercel.app/api/v1/health |
 | CSDL | MongoDB Atlas, database `it4409_rbac` | |
 | Kiểm thử | Postman `postman/IT4409-Ex4-RBAC.postman_collection.json` (T01–T24) | |
 
