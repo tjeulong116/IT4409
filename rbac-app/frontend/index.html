@@ -77,7 +77,7 @@
       .container { padding: 12px 10px 48px; }
       h1 { font-size: 18px; }
       table { min-width: 720px; }
-      th, td { padding: 8px; font-size: 13px; }
+      th, td { padding: 8px; font-size: 13px; white-space: nowrap; } /* bảng cuộn ngang, chữ không bị bẻ từng từ */
       button, select, input:not([type="checkbox"]) { min-height: 44px; }
       button { min-width: 44px; }
       .modal-content { width: 95%; }
@@ -113,6 +113,11 @@
     }
     function appendLog(entry) {
       sessionStorage.setItem(LOG_KEY, JSON.stringify([entry, ...readLog()].slice(0, 200)));
+      window.dispatchEvent(new Event("activity:changed"));
+    }
+    // Nhật ký thuộc về một phiên đăng nhập: xóa khi đăng xuất / đăng nhập tài khoản khác
+    function clearLog() {
+      sessionStorage.removeItem(LOG_KEY);
       window.dispatchEvent(new Event("activity:changed"));
     }
 
@@ -254,13 +259,14 @@
         (async () => {
           try {
             await loadMe();
-          } catch {
-            // token hết hạn: interceptor đã xóa token, hiện màn hình đăng nhập
+          } catch (err) {
+            // 401: interceptor đã xóa token và báo hết phiên; lỗi khác (mất mạng, server tắt) thì báo ở đây
+            if (err.status !== 401) notify("error", err.message);
           } finally {
             setChecking(false);
           }
         })();
-      }, [loadMe]);
+      }, [loadMe, notify]);
 
       // Interceptor báo 401 -> về màn hình đăng nhập
       useEffect(() => {
@@ -274,6 +280,7 @@
 
       const logout = () => {
         setToken(null);
+        clearLog();
         setMe(null);
       };
 
@@ -333,6 +340,7 @@
         setLoading(true);
         setError("");
         try {
+          clearLog(); // nhật ký mới cho phiên đăng nhập này
           const { data } = await api.post("/auth/tokens", {
             grantType: "password",
             email: form.email.trim(),
@@ -377,11 +385,20 @@
       const [editing, setEditing] = useState(undefined); // undefined: đóng, null: thêm mới, object: sửa
       const [assigning, setAssigning] = useState(null);
       const [busyId, setBusyId] = useState(null);
+      const [refresh, setRefresh] = useState(0); // tăng lên để buộc tải lại danh sách
 
+      // Xử lý lỗi theo mục 4.8: 403 -> tải lại /me; 404 -> đóng modal và tải lại danh sách
       const handleError = useCallback(
         (err) => {
+          if (err.status === 401) return; // interceptor đã xử lý: xóa token, về màn hình đăng nhập
           notify("error", err.message);
           if (err.status === 403) reloadMe(); // quyền có thể vừa bị thay đổi -> đồng bộ giao diện
+          if (err.status === 404) {
+            // người dùng đã bị xóa ở nơi khác
+            setEditing(undefined);
+            setAssigning(null);
+            setRefresh((n) => n + 1);
+          }
         },
         [notify, reloadMe]
       );
@@ -403,7 +420,7 @@
 
       useEffect(() => {
         fetchUsers();
-      }, [fetchUsers]);
+      }, [fetchUsers, refresh]);
 
       // Danh sách role cho bộ lọc và modal
       useEffect(() => {
@@ -509,6 +526,7 @@
     }
 
     function UserTable({ users, me, offset, busyId, onEdit, onAssign, onToggleLock, onDelete }) {
+      const hasActions = can(me, "users:update") || (can(me, "roles:assign") && can(me, "roles:read")) || can(me, "users:delete");
       return (
         <div className="table-wrap">
           <table>
@@ -540,6 +558,7 @@
                         {can(me, "users:delete") && (
                           <button className="danger" disabled={isSelf || busy} onClick={() => onDelete(u)}>Xóa</button>
                         )}
+                        {!hasActions && <span className="muted">—</span>}
                       </td>
                     </tr>
                   );
@@ -692,6 +711,7 @@
         // Chạy song song, chờ TẤT CẢ kết thúc dù có thao tác thất bại
         const results = await Promise.allSettled(ops.map((op) => op.run()));
         setSaving(false);
+        if (results.some((r) => r.status === "rejected" && r.reason.status === 401)) return; // hết phiên: interceptor đã xử lý
         const failed = results
           .map((r, i) => ({ r, op: ops[i] }))
           .filter(({ r }) => r.status === "rejected")
@@ -735,10 +755,19 @@
       const [editing, setEditing] = useState(undefined); // undefined: đóng, null: thêm mới, object: sửa
       const [viewingUsers, setViewingUsers] = useState(null);
 
+      const [refresh, setRefresh] = useState(0);
+
       const handleError = useCallback(
         (err) => {
+          if (err.status === 401) return; // interceptor đã xử lý
           notify("error", err.message);
           if (err.status === 403) reloadMe();
+          if (err.status === 404) {
+            // vai trò đã bị xóa ở nơi khác -> đóng modal, tải lại danh sách
+            setEditing(undefined);
+            setViewingUsers(null);
+            setRefresh((n) => n + 1);
+          }
         },
         [notify, reloadMe]
       );
@@ -761,7 +790,7 @@
 
       useEffect(() => {
         fetchAll();
-      }, [fetchAll]);
+      }, [fetchAll, refresh]);
 
       const deleteRole = async (role) => {
         if (!window.confirm(`Bạn có chắc muốn xóa vai trò "${role.name}"?`)) return;
@@ -809,6 +838,7 @@
                     <td className="actions">
                       {can(me, "roles:update") && <button onClick={() => setEditing(r)}>Sửa</button>}
                       {can(me, "roles:delete") && !r.isSystem && <button className="danger" onClick={() => deleteRole(r)}>Xóa</button>}
+                      {!can(me, "roles:update") && !(can(me, "roles:delete") && !r.isSystem) && <span className="muted">—</span>}
                     </td>
                   </tr>
                 ))}
@@ -986,7 +1016,7 @@
         } catch (err) {
           const fe = fieldErrorsOf(err);
           setProfileErrors(fe);
-          if (!Object.keys(fe).length) notify("error", err.message);
+          if (!Object.keys(fe).length && err.status !== 401) notify("error", err.message);
         } finally {
           setSaving("");
         }
@@ -1008,7 +1038,7 @@
         } catch (err) {
           const fe = fieldErrorsOf(err);
           setPwErrors(fe);
-          if (!Object.keys(fe).length) notify("error", err.message);
+          if (!Object.keys(fe).length && err.status !== 401) notify("error", err.message);
         } finally {
           setSaving("");
         }
