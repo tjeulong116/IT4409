@@ -37,7 +37,7 @@
   <tr><td>Kho mã nguồn (public)</td><td><a href="https://github.com/tjeulong116/IT4409/tree/main/rbac-app">https://github.com/tjeulong116/IT4409/tree/main/rbac-app</a></td></tr>
   <tr><td>Frontend online</td><td><a href="https://it4409.vercel.app/rbac-app/frontend/">https://it4409.vercel.app/rbac-app/frontend/</a></td></tr>
   <tr><td>Backend online (base URL)</td><td><a href="https://it4409-rbac-api-20235328.vercel.app/api/v1">https://it4409-rbac-api-20235328.vercel.app/api/v1</a> (kiểm tra sống: <code>/api/v1/health</code>)</td></tr>
-  <tr><td>Commit nộp bài</td><td><code>11ebd41</code> (nhánh <code>main</code>)</td></tr>
+  <tr><td>Commit nộp bài</td><td><code>9c6452c</code> (nhánh <code>main</code>)</td></tr>
   <tr><td>Collection Postman</td><td><code>rbac-app/postman/IT4409-Ex4-RBAC.postman_collection.json</code></td></tr>
   <tr><td>Môi trường</td><td>Node.js 24, Express 5.3, Mongoose 9.13, MongoDB Atlas (DB <code>it4409_rbac</code>), React 18 + Axios qua CDN, Vercel (Frontend + Backend serverless)</td></tr>
 </table>
@@ -67,7 +67,10 @@
 
 <h1>3. Quá trình phát triển</h1>
 <h2>3.1 Lịch sử commit (git log)</h2>
-<pre>11ebd41 rbac-app: Vercel serverless entry for backend, README with run and deploy steps
+<pre>9c6452c rbac-app frontend: 404 closes modal and reloads list, single session-expired toast on 401, clear activity log per login, mobile table layout
+e635336 rbac-app: use unique backend domain it4409-rbac-api-20235328
+11081ac rbac-app: Ex4 report (HTML + PDF)
+11ebd41 rbac-app: Vercel serverless entry for backend, README with run and deploy steps
 252355a rbac-app: React frontend - login, users/roles pages, permission-based UI, profile, activity log
 0bd330c rbac-app: Postman collection T01-T24 with status/error-code tests
 df511fc rbac-app: roles and permissions API, BR-05/BR-06 checks, ETag/304 for permission catalog
@@ -142,17 +145,20 @@ MongoDB Atlas – database it4409_rbac (permissions, roles, users)</pre>
 <h1>6. Ảnh chụp giao diện</h1>
 <figure><img src="img/S03.jpg"><figcaption>Hình S03. Đăng nhập sai mật khẩu: hiển thị thông điệp của server (401 INVALID_CREDENTIALS).</figcaption></figure>
 <figure><img src="img/S04.jpg"><figcaption>Hình S04. Đăng nhập bằng tài khoản của tôi (super-admin): header hiện họ tên, email, vai trò; nút Khóa/Xóa của chính mình bị vô hiệu.</figcaption></figure>
-<div class="todo">S05 (user-manager), S06 (member chỉ có tab Hồ sơ): chụp bổ sung bằng tài khoản gv.manager / gv.member.</div>
+<figure><img src="img/S05.jpg"><figcaption>Hình S05. Đăng nhập bằng user-manager (gv.manager): không có nút Xóa, có nút Vai trò; dòng của chính người đó ghi "(bạn)" và nút Khóa bị vô hiệu.</figcaption></figure>
+<figure><img src="img/S05b.jpg"><figcaption>Hình S05b. Đăng nhập bằng auditor (gv.auditor): thấy tab Người dùng, Vai trò nhưng không có nút thao tác nào.</figcaption></figure>
+<figure><img src="img/S06.jpg"><figcaption>Hình S06. Đăng nhập bằng member (gv.member): chỉ có tab "Hồ sơ của tôi", danh sách quyền hiệu lực trống.</figcaption></figure>
 <figure><img src="img/S07.jpg"><figcaption>Hình S07. Danh sách người dùng: STT, badge vai trò, trạng thái, phân trang (5 dòng/trang, tổng 14, trang 1/3).</figcaption></figure>
 <figure><img src="img/S08a.jpg"><figcaption>Hình S08a. Modal Thêm người dùng: lỗi validation dưới từng ô.</figcaption></figure>
 <figure><img src="img/S08b.jpg"><figcaption>Hình S08b. Lỗi trùng email (409 EMAIL_ALREADY_EXISTS) từ server hiển thị dưới ô Email.</figcaption></figure>
-<figure><img src="img/S09a.jpg"><figcaption>Hình S09a. Modal Gán vai trò (vai trò vượt quyền của người thao tác sẽ bị vô hiệu kèm ghi chú).</figcaption></figure>
+<figure><img src="img/S09a.jpg"><figcaption>Hình S09a. Modal Gán vai trò khi đăng nhập bằng user-manager: vai trò super-admin vượt quyền nên bị vô hiệu kèm ghi chú "vượt quyền của bạn".</figcaption></figure>
 <figure><img src="img/S09b.jpg"><figcaption>Hình S09b. Sau khi lưu (Promise.allSettled cho các request PUT/DELETE song song), badge vai trò cập nhật.</figcaption></figure>
 <figure><img src="img/S10a.jpg"><figcaption>Hình S10a. Trang Vai trò: vai trò tự tạo <code>tro-giang</code>, danh sách quyền, số người dùng, loại hệ thống/tùy chỉnh.</figcaption></figure>
 <figure><img src="img/S10b.jpg"><figcaption>Hình S10b. Modal sửa vai trò: checkbox quyền nhóm theo resource.</figcaption></figure>
 <figure><img src="img/S10c.jpg"><figcaption>Hình S10c. Mở rộng: danh sách người dùng đang mang vai trò (GET /roles/:id/users).</figcaption></figure>
 <figure><img src="img/S11.jpg"><figcaption>Hình S11. Xóa vai trò đang được gán: thông báo 409 ROLE_IN_USE.</figcaption></figure>
-<div class="todo">S12 (preflight OPTIONS + Access-Control-*), S13 (header Authorization), S14 (giao diện điện thoại): chụp bổ sung bằng DevTools trên bản online.</div>
+<div class="todo">S12 (preflight OPTIONS + Access-Control-*), S13 (header Authorization): chụp bổ sung bằng DevTools trên bản online.</div>
+<figure><img src="img/S14.jpg" style="max-height:420px"><figcaption>Hình S14. Giao diện ở chế độ giả lập điện thoại (375×812): bảng cuộn ngang, nút cao tối thiểu 44px.</figcaption></figure>
 
 <h1>7. Kiểm thử</h1>
 <p>Collection gồm 43 request (bước chuẩn bị, T01–T24, dọn dẹp) và 84 assertion, chạy bằng Newman: <b>43/43 request, 84/84 assertion đạt, 0 lỗi</b> (local). Lệnh: <code>npx newman run postman/IT4409-Ex4-RBAC.postman_collection.json --env-var baseUrl=&lt;URL&gt;/api/v1 ...</code></p>
@@ -185,6 +191,16 @@ MongoDB Atlas – database it4409_rbac (permissions, roles, users)</pre>
   <tr><td>T24</td><td>Body JSON hỏng</td><td>400 MALFORMED_JSON</td><td class="ok">Đạt</td></tr>
 </table>
 <p>Kiểm thử thêm bằng script (30/31 đạt; ca còn lại là ETag: <code>fetch()</code> tự thêm <code>Cache-Control: no-cache</code> vào request có điều kiện nên nhận 200 – kiểm lại bằng curl nhận đúng 304): 404 JSON cho endpoint lạ, <code>q=(((</code> không gây lỗi regex, <code>q=a</code> → 400, <code>sort=password</code> → 400, email của tài khoản đã xóa mềm vẫn bị coi là trùng (BR-01), không gỡ được super-admin cuối cùng (BR-04), preflight CORS từ origin lạ bị từ chối.</p>
+<h2>Kiểm thử tích hợp và bảo mật Frontend (mục IV.2)</h2>
+<table>
+  <tr><th>Kịch bản</th><th>Kết quả quan sát</th></tr>
+  <tr><td>Đăng nhập lần lượt super-admin, user-manager, auditor, member</td><td class="ok">Tab và nút hiện đúng bảng II.4.2 (Hình S04, S05, S05b, S06)</td></tr>
+  <tr><td>Xóa token trong Session Storage rồi thao tác</td><td class="ok">Request nhận 401, giao diện về màn hình đăng nhập kèm thông báo "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."</td></tr>
+  <tr><td>Đăng nhập member, gọi <code>fetch</code> <code>POST /users</code> trong Console</td><td class="ok">Backend trả 403 FORBIDDEN "Bạn không có quyền thực hiện thao tác này (cần: users:create)."</td></tr>
+  <tr><td>Mở modal Sửa, người dùng bị xóa ở nơi khác rồi bấm Lưu</td><td class="ok">404 USER_NOT_FOUND: hiện thông báo, đóng modal, tải lại danh sách</td></tr>
+  <tr><td>Xóa người dùng cuối cùng của trang cuối</td><td class="ok">Tự lùi về trang trước</td></tr>
+  <tr><td>Đổi bộ lọc trạng thái / vai trò, từ khóa, số dòng</td><td class="ok">Quay về trang 1; STT liên tục giữa các trang (trang 2 bắt đầu từ 6)</td></tr>
+</table>
 <div class="todo">S16 (kiểm thử bảo mật thủ công trong Console): chụp bổ sung.</div>
 
 <h1>8. Phân tích</h1>
@@ -236,7 +252,7 @@ await req.role.save();</pre>
   <tr><td>403</td><td>routes/users.js:107; routes/roles.js:113; users.js:203–211 …</td><td>FORBIDDEN / PRIVILEGE_ESCALATION</td></tr>
   <tr><td>403</td><td>routes/users.js:166, 188, 219</td><td>SELF_ACTION_FORBIDDEN</td></tr>
 </table>
-<p>Cặp dễ nhầm: tài khoản bị khóa. Khi <i>đăng nhập</i> với đúng mật khẩu → 403 ACCOUNT_LOCKED (đã biết là ai, nhưng không được phép vào); khi <i>đang dùng token</i> mà bị khóa → 401 INVALID_TOKEN vì phiên đăng nhập không còn hợp lệ, client phải đăng nhập lại. Frontend: 401 bị interceptor bắt tập trung (frontend/index.html:170), xóa token và phát sự kiện <code>auth:expired</code> để quay về màn hình đăng nhập; 403 không đăng xuất mà hiện toast lỗi và tải lại <code>/me</code> (dòng 384, 741) để giao diện ẩn các nút không còn quyền.</p>
+<p>Cặp dễ nhầm: tài khoản bị khóa. Khi <i>đăng nhập</i> với đúng mật khẩu → 403 ACCOUNT_LOCKED (đã biết là ai, nhưng không được phép vào); khi <i>đang dùng token</i> mà bị khóa → 401 INVALID_TOKEN vì phiên đăng nhập không còn hợp lệ, client phải đăng nhập lại. Frontend: 401 bị interceptor bắt tập trung (frontend/index.html:175), xóa token và phát sự kiện <code>auth:expired</code> để quay về màn hình đăng nhập; 403 không đăng xuất mà hiện toast lỗi và tải lại <code>/me</code> (dòng 395, 764) để giao diện ẩn các nút không còn quyền.</p>
 
 <h2>Câu 5. Thu hồi quyền có hiệu lực ngay</h2>
 <p>Dòng gây ra: <code>middleware/auth.js:19</code> và <code>:25</code> – mỗi request đều tải lại user và vai trò từ DB rồi tính lại <code>req.permissions</code>; JWT chỉ chứa <code>sub</code>. Vì vậy khi B gỡ vai trò user-manager của A, request tiếp theo của A (vd. GET /users) nhận <b>403 FORBIDDEN</b> ngay (đã kiểm bằng T15a–b). Nếu lưu quyền trong JWT, A vẫn thao tác được tới khi token hết hạn (tối đa <code>ACCESS_TOKEN_TTL</code> = 3600 giây). Giao diện của A hiện toast lỗi và gọi lại <code>/me</code>, các tab/nút không còn quyền biến mất.</p>
